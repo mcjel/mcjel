@@ -6,8 +6,16 @@ use tower_http::services::ServeDir;
 #[template(path = "index.html")]
 struct IndexTemplate;
 
+#[derive(Template)]
+#[template(path = "privacy.html")]
+struct PrivacyTemplate;
+
 async fn index() -> Html<String> {
     Html(IndexTemplate.render().unwrap())
+}
+
+async fn privacy() -> Html<String> {
+    Html(PrivacyTemplate.render().unwrap())
 }
 
 #[tokio::main]
@@ -17,6 +25,7 @@ async fn main() {
 
     let app = Router::new()
         .route("/", get(index))
+        .route("/privacy", get(privacy))
         .nest_service("/static", ServeDir::new("static"));
 
     let listener = tokio::net::TcpListener::bind(&bind_addr).await.unwrap();
