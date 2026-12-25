@@ -15,7 +15,7 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  overflow: hidden;
+  overflow-x: hidden;
 }
 
 .scene {
@@ -109,14 +109,35 @@ body {
 footer {
   text-align: center;
   padding: 1.5rem;
-  color: #333;
+  color: var(--dim);
   font-size: 0.7rem;
   font-family: 'Courier New', monospace;
   z-index: 1;
 }
 
+footer a { color: inherit; }
+
+/* Homepage typing sequence */
+.step-1 { --delay: 0.5s; --chars: 5; }
+.step-2 { --delay: 1.5s; }
+.step-3 { --delay: 2.2s; --chars: 28; }
+.step-4 { --delay: 3.5s; }
+.step-5 { --delay: 4.2s; }
+.step-6 { --delay: 5s; }
+
+.privacy { max-width: 640px; margin: 2rem auto; padding: 2rem; color: #e0e0e0; font-family: monospace; line-height: 1.7; }
+.privacy h1 { color: #fff; font-size: 1.5rem; margin-bottom: 0.5rem; }
+.privacy h2 { color: #aaa; font-size: 1.1rem; margin-top: 1.5rem; }
+.privacy p { margin: 0.8rem 0; }
+
 @media (max-width: 600px) {
   .typed { font-size: 1.5rem; }
   .terminal { padding: 1.5rem; }
   .services { gap: 1rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grid-bg, .cursor, .line, .services { animation: none; }
+  .line, .services { opacity: 1; }
+  .typed { width: auto; border-color: transparent; }
 }

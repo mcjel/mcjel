@@ -57,6 +57,7 @@ gcloud iam workload-identity-pools providers create-oidc github-provider \
   --workload-identity-pool="github-pool" \
   --display-name="GitHub Provider" \
   --attribute-mapping="google.subject=assertion.sub,attribute.repository=assertion.repository" \
+  --attribute-condition="assertion.repository=='$REPO' && assertion.ref=='refs/heads/main'" \
   --issuer-uri="https://token.actions.githubusercontent.com" || echo "Provider may already exist"
 
 gcloud iam service-accounts add-iam-policy-binding $SA_EMAIL \

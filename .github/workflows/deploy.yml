@@ -4,15 +4,25 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: gcr.io/${{ secrets.GCP_PROJECT_ID }}/mcjel:${{ github.sha }}
     permissions:
       contents: read
       id-token: write
 
     steps:
       - uses: actions/checkout@v7
+
+      - name: Test
+        run: cargo test --locked
 
       - uses: google-github-actions/auth@v3
         with:
@@ -23,25 +33,22 @@ jobs:
 
       - name: Build and push
         run: |
-          gcloud builds submit --tag gcr.io/${{ secrets.GCP_PROJECT_ID }}/mcjel --timeout=600 --async --format='value(id)' > /tmp/build_id.txt
-          BUILD_ID=$(cat /tmp/build_id.txt)
+          BUILD_ID=$(gcloud builds submit --tag "$IMAGE" --timeout=600 --async --format='value(id)')
           echo "Build ID: $BUILD_ID"
-          # Wait for build to complete
           while true; do
-            STATUS=$(gcloud builds describe $BUILD_ID --format='value(status)')
+            STATUS=$(gcloud builds describe "$BUILD_ID" --format='value(status)')
             echo "Status: $STATUS"
-            if [ "$STATUS" = "SUCCESS" ]; then break; fi
-            if [ "$STATUS" = "FAILURE" ] || [ "$STATUS" = "CANCELLED" ] || [ "$STATUS" = "TIMEOUT" ]; then
-              echo "Build failed with status: $STATUS"
-              exit 1
-            fi
-            sleep 15
+            case "$STATUS" in
+              SUCCESS) break ;;
+              PENDING|QUEUED|WORKING) sleep 15 ;;
+              *) echo "Build failed with status: $STATUS"; exit 1 ;;
+            esac
           done
 
       - name: Deploy
         run: |
           gcloud run deploy mcjel \
-            --image gcr.io/${{ secrets.GCP_PROJECT_ID }}/mcjel \
+            --image "$IMAGE" \
             --region us-central1 \
             --platform managed \
             --allow-unauthenticated
