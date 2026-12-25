@@ -123,18 +123,13 @@ mod tests {
         assert!(body.contains("<h1>Privacy Policy</h1>"));
     }
 
-    /// Regression guard for 1d9bab7: the privacy page must not publish an email address.
+    /// The privacy page must offer the role address, and no other (personal) address.
     #[tokio::test]
-    async fn privacy_has_no_email_address() {
+    async fn privacy_lists_only_the_role_address() {
         let (_, _, body) = get("/privacy").await;
-        assert!(
-            !body.contains("mailto:"),
-            "privacy page contains a mailto: link"
-        );
-        assert!(
-            !body.contains('@'),
-            "privacy page contains an '@' (email address?)"
-        );
+        assert!(body.contains(r#"href="mailto:privacy@mcjel.com""#));
+        let rest = body.replace("privacy@mcjel.com", "");
+        assert!(!rest.contains('@'), "privacy page has another address");
     }
 
     #[tokio::test]

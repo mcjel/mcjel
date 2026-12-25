@@ -129,6 +129,7 @@ footer a { color: inherit; }
 .privacy h1 { color: #fff; font-size: 1.5rem; margin-bottom: 0.5rem; }
 .privacy h2 { color: #aaa; font-size: 1.1rem; margin-top: 1.5rem; }
 .privacy p { margin: 0.8rem 0; }
+.privacy a { color: #4fc3f7; }
 
 @media (max-width: 600px) {
   .typed { font-size: 1.5rem; }
